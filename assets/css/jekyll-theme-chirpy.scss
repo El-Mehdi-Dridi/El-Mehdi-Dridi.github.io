@@ -410,3 +410,46 @@ html[data-bs-theme='light'] #topbar {
 html[data-bs-theme='light'] .card {
   background: rgba(255, 255, 255, 0.72);
 }
+
+.profile-wrapper img {
+  box-shadow: 0 0 0 3px rgba(var(--dyn-accent-rgb), 0.35), 0 8px 24px rgba(0, 0, 0, 0.35);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.profile-wrapper img:hover {
+  transform: scale(1.04);
+  box-shadow: 0 0 0 4px rgba(var(--dyn-accent-rgb), 0.6), 0 12px 32px rgba(0, 0, 0, 0.4);
+}
+
+.card:hover {
+  box-shadow: 0 0 0 1px rgba(var(--dyn-accent-rgb), 0.35), 0 14px 36px rgba(0, 0, 0, 0.35);
+}
+
+.nav-item.active .nav-link {
+  background: rgba(var(--dyn-accent-rgb), 0.14);
+  border-radius: 10px;
+}
+
+.nav-link {
+  border-radius: 10px;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.nav-item:not(.active) .nav-link:hover {
+  background: rgba(var(--dyn-accent-rgb), 0.08);
+}
+
+html[data-bs-theme='light'] .card:hover {
+  box-shadow: 0 0 0 1px rgba(var(--dyn-accent-rgb), 0.35), 0 14px 36px rgba(0, 0, 0, 0.12);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .profile-wrapper img,
+  .nav-link {
+    transition: none;
+  }
+
+  .profile-wrapper img:hover {
+    transform: none;
+  }
+}
