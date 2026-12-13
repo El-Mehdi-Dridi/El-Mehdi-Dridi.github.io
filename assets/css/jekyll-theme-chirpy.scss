@@ -358,3 +358,55 @@ div[class^='language-'] {
     transition: none;
   }
 }
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: -20px;
+  z-index: -2;
+  background: url('/assets/img/bg/windows-xp.png') center / cover no-repeat;
+  filter: blur(6px) saturate(115%);
+  pointer-events: none;
+}
+
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(160deg, rgba(8, 12, 20, 0.55), rgba(8, 12, 20, 0.8));
+  pointer-events: none;
+}
+
+html[data-bs-theme='light'] body::after {
+  background: linear-gradient(160deg, rgba(240, 246, 255, 0.45), rgba(240, 246, 255, 0.7));
+}
+
+#sidebar,
+#topbar,
+#main-wrapper {
+  background-color: transparent;
+}
+
+#sidebar {
+  background: rgba(14, 17, 24, 0.55);
+  backdrop-filter: blur(14px) saturate(140%);
+}
+
+#topbar {
+  background: rgba(14, 17, 24, 0.45);
+}
+
+html[data-bs-theme='light'] #sidebar,
+html[data-bs-theme='light'] #topbar {
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.card {
+  background: rgba(20, 24, 33, 0.7);
+  backdrop-filter: blur(10px) saturate(130%);
+}
+
+html[data-bs-theme='light'] .card {
+  background: rgba(255, 255, 255, 0.72);
+}
