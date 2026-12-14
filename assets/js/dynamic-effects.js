@@ -5,7 +5,7 @@
   const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
   const readingProgress = () => {
-    const content = document.querySelector('article .content');
+    const content = document.querySelector('main > article[data-toc] > .content');
     if (!content) return;
 
     const bar = document.createElement('div');

@@ -10,296 +10,1032 @@
 
 /* append your custom style below */
 
-::selection {
-  background: rgba(var(--link-color-rgb, 0, 123, 255), 0.25);
+/* ==========================================================================
+   1dH4m bl0g: design system on top of Chirpy 7.6
+   --------------------------------------------------------------------------
+   One surface treatment (translucent "glass" panels with a hairline border)
+   over a subdued wallpaper, one accent colour (teal) and a tight type scale.
+   Every element is styled once, in the section that owns it:
+
+     1. Tokens (light / dark)        6. Right panel (recent, tags, TOC)
+     2. Base and backdrop            7. Home: post cards
+     3. Sidebar                      8. Post and page content
+     4. Topbar and search            9. Post tail, related, navigation
+     5. Footer                      10. Dynamic effects (dynamic-effects.js)
+                                    11. Touch targets and reduced motion
+
+   Chirpy breakpoints: 576 (sm), 768 (md), 850 (lg, sidebar collapses),
+   1200 (xl, right panel appears), 1650 (xxxl).
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Tokens
+   `--ds-*` are ours. The rest re-map Chirpy's own variables so the theme's
+   components pick up the palette without per-component overrides.
+   -------------------------------------------------------------------------- */
+
+@mixin ds-dark {
+  --ds-fg-rgb: 230 237 243;
+  --ds-accent-rgb: 80 214 180;
+  --ds-accent: rgb(var(--ds-accent-rgb));
+  --ds-overlay: linear-gradient(165deg, rgb(8 11 16 / 80%) 0%, rgb(8 11 16 / 91%) 60%);
+  --ds-surface: rgb(17 21 28 / 74%);
+  --ds-surface-hover: rgb(22 27 36 / 84%);
+  --ds-surface-solid: rgb(15 19 25 / 92%);
+  --ds-border: rgb(255 255 255 / 8%);
+  --ds-border-strong: rgb(255 255 255 / 14%);
+  --ds-shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 8px 24px rgb(0 0 0 / 22%);
+  --ds-shadow-hover: 0 2px 4px rgb(0 0 0 / 30%), 0 16px 40px rgb(0 0 0 / 38%);
+
+  /* Chirpy variables */
+  --text-color: rgb(204 210 217);
+  --heading-color: rgb(237 241 245);
+  --text-muted-color: rgb(148 156 167);
+  --text-muted-highlight-color: rgb(204 210 217);
+  --label-color: rgb(148 156 167);
+  --link-color: var(--ds-accent);
+  --link-underline-color: rgb(var(--ds-accent-rgb) / 35%);
+  --main-border-color: var(--ds-border);
+  --blockquote-border-color: var(--ds-border-strong);
+  --blockquote-text-color: rgb(170 178 188);
+  --button-bg: var(--ds-surface-solid);
+  --btn-border-color: var(--ds-border-strong);
+  --btn-backtotop-border-color: var(--ds-border);
+  --site-title-color: var(--heading-color);
+  --site-subtitle-color: var(--text-muted-color);
+  --sidebar-muted-color: rgb(163 171 181);
+  --sidebar-active-color: var(--heading-color);
+  --sidebar-hover-bg: rgb(var(--ds-fg-rgb) / 6%);
+  --sidebar-border-color: var(--ds-border-strong);
+  --sidebar-btn-bg: rgb(var(--ds-fg-rgb) / 5%);
+  --sidebar-btn-color: var(--sidebar-muted-color);
+  --avatar-border-color: rgb(var(--ds-accent-rgb) / 45%);
+  --search-border-color: var(--ds-border);
+  --search-icon-color: var(--text-muted-color);
+  --input-focus-border-color: rgb(var(--ds-accent-rgb) / 55%);
+  --btn-paginator-hover-color: rgb(var(--ds-accent-rgb) / 14%);
+  --toc-highlight: var(--ds-accent);
+  --tag-hover: rgb(var(--ds-accent-rgb) / 12%);
+  --tag-border: var(--ds-border-strong);
+  --tag-shadow: transparent;
+  --footnote-target-bg: rgb(var(--ds-accent-rgb) / 20%);
+  --btn-share-color: var(--text-muted-color);
+  --btn-share-hover-color: var(--ds-accent);
+  --checkbox-checked-color: var(--ds-accent);
+  --card-header-bg: transparent;
+  --categories-border: var(--ds-border);
+  --categories-hover-bg: rgb(var(--ds-fg-rgb) / 6%);
+  --tb-odd-bg: transparent;
+  --tb-even-bg: rgb(var(--ds-fg-rgb) / 3%);
+  --tb-border-color: var(--ds-border);
+  --language-border-color: var(--ds-border);
+  --highlight-bg-color: rgb(12 15 20);
+  --highlighter-rouge-color: rgb(214 222 231);
+  --inline-code-bg: rgb(var(--ds-fg-rgb) / 7%);
+  --code-header-text-color: var(--text-muted-color);
+  --code-header-muted-color: rgb(var(--ds-fg-rgb) / 14%);
+  --code-header-icon-color: var(--text-muted-color);
 }
 
-body {
-  -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
+@mixin ds-light {
+  --ds-fg-rgb: 15 23 42;
+  --ds-accent-rgb: 13 118 104;
+  --ds-accent: rgb(var(--ds-accent-rgb));
+  --ds-overlay: linear-gradient(165deg, rgb(243 246 249 / 78%) 0%, rgb(243 246 249 / 90%) 60%);
+  --ds-surface: rgb(255 255 255 / 74%);
+  --ds-surface-hover: rgb(255 255 255 / 88%);
+  --ds-surface-solid: rgb(255 255 255 / 94%);
+  --ds-border: rgb(15 23 42 / 9%);
+  --ds-border-strong: rgb(15 23 42 / 16%);
+  --ds-shadow: 0 1px 2px rgb(15 23 42 / 6%), 0 8px 24px rgb(15 23 42 / 6%);
+  --ds-shadow-hover: 0 2px 4px rgb(15 23 42 / 8%), 0 16px 40px rgb(15 23 42 / 12%);
+
+  /* Chirpy variables */
+  --text-color: rgb(43 48 56);
+  --heading-color: rgb(17 24 39);
+  --text-muted-color: rgb(84 92 104);
+  --text-muted-highlight-color: rgb(43 48 56);
+  --label-color: rgb(84 92 104);
+  --link-color: var(--ds-accent);
+  --link-underline-color: rgb(var(--ds-accent-rgb) / 30%);
+  --main-border-color: var(--ds-border);
+  --blockquote-border-color: var(--ds-border-strong);
+  --blockquote-text-color: rgb(75 82 94);
+  --button-bg: var(--ds-surface-solid);
+  --btn-border-color: var(--ds-border-strong);
+  --btn-backtotop-border-color: var(--ds-border);
+  --site-title-color: var(--heading-color);
+  --site-subtitle-color: var(--text-muted-color);
+  --sidebar-muted-color: rgb(71 79 91);
+  --sidebar-active-color: var(--heading-color);
+  --sidebar-hover-bg: rgb(var(--ds-fg-rgb) / 5%);
+  --sidebar-border-color: var(--ds-border-strong);
+  --sidebar-btn-bg: rgb(255 255 255 / 70%);
+  --sidebar-btn-color: var(--sidebar-muted-color);
+  --avatar-border-color: rgb(var(--ds-accent-rgb) / 40%);
+  --search-border-color: var(--ds-border-strong);
+  --search-icon-color: var(--text-muted-color);
+  --input-focus-border-color: rgb(var(--ds-accent-rgb) / 55%);
+  --btn-paginator-hover-color: rgb(var(--ds-accent-rgb) / 12%);
+  --toc-highlight: var(--ds-accent);
+  --tag-hover: rgb(var(--ds-accent-rgb) / 10%);
+  --tag-border: var(--ds-border-strong);
+  --tag-shadow: transparent;
+  --footnote-target-bg: rgb(var(--ds-accent-rgb) / 15%);
+  --btn-share-color: var(--text-muted-color);
+  --btn-share-hover-color: var(--ds-accent);
+  --checkbox-checked-color: var(--ds-accent);
+  --card-header-bg: transparent;
+  --categories-border: var(--ds-border);
+  --categories-hover-bg: rgb(var(--ds-fg-rgb) / 5%);
+  --tb-odd-bg: transparent;
+  --tb-even-bg: rgb(var(--ds-fg-rgb) / 3%);
+  --tb-border-color: var(--ds-border);
+  --language-border-color: var(--ds-border-strong);
+  --highlight-bg-color: rgb(246 248 250);
+  --highlighter-rouge-color: rgb(31 41 55);
+  --inline-code-bg: rgb(var(--ds-fg-rgb) / 6%);
+  --code-header-text-color: var(--text-muted-color);
+  --code-header-muted-color: rgb(var(--ds-fg-rgb) / 14%);
+  --code-header-icon-color: var(--text-muted-color);
 }
 
-h1, h2, h3, h4 {
-  letter-spacing: -0.01em;
-  font-weight: 700;
+/* Chirpy's theme script always sets data-bs-theme; the media queries cover no-JS. */
+:root[data-bs-theme='dark'] {
+  @include ds-dark;
 }
 
-a:not(.btn):not(.card):focus-visible,
-button:focus-visible,
-input:focus-visible {
-  outline: 2px solid var(--link-color);
-  outline-offset: 3px;
-  border-radius: 4px;
+:root[data-bs-theme='light'] {
+  @include ds-light;
 }
 
-.card {
-  border: 1px solid var(--card-border-color, rgba(128, 128, 128, 0.15));
-  border-radius: 14px;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-  overflow: hidden;
+@media (prefers-color-scheme: dark) {
+  :root:not([data-bs-theme]) {
+    @include ds-dark;
+  }
 }
 
-.card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.12);
-}
-
-.post-content {
-  line-height: 1.8;
-}
-
-.post-content img {
-  border-radius: 10px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
-}
-
-.post-content blockquote {
-  border-left: 4px solid var(--link-color);
-  border-radius: 0 8px 8px 0;
-  padding: 0.6rem 1rem;
-}
-
-.post-content table {
-  display: block;
-  overflow-x: auto;
-  border-radius: 8px;
-}
-
-.post-content table th {
-  font-weight: 600;
-}
-
-.post-content code:not(.highlighter-rouge code) {
-  padding: 0.15em 0.4em;
-  border-radius: 5px;
-}
-
-.highlight pre code {
-  line-height: 1.55;
-}
-
-#topbar {
-  backdrop-filter: saturate(160%) blur(10px);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .card,
-  .card:hover {
-    transition: none;
-    transform: none;
+@media (prefers-color-scheme: light) {
+  :root:not([data-bs-theme]) {
+    @include ds-light;
   }
 }
 
 :root {
-  --dyn-accent-rgb: 0, 123, 255;
+  --ds-radius: 14px;
+  --ds-radius-sm: 8px;
+  --ds-glass: blur(16px) saturate(140%);
+  --ds-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ds-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
-:root[data-bs-theme='dark'] {
-  --dyn-accent-rgb: 138, 180, 248;
+/* --------------------------------------------------------------------------
+   2. Base and backdrop
+   The XP wallpaper is tiny (365x274), so it is blurred and sits under a
+   strong overlay: it tints the page instead of competing with the text.
+   -------------------------------------------------------------------------- */
+
+body {
+  text-rendering: optimizeLegibility;
 }
 
+body::before,
+body::after {
+  content: '';
+  position: fixed;
+  pointer-events: none;
+}
+
+body::before {
+  inset: -24px;
+  z-index: -2;
+  background: url('/assets/img/bg/windows-xp.png') center / cover no-repeat;
+  filter: blur(8px) saturate(110%);
+}
+
+body::after {
+  inset: 0;
+  z-index: -1;
+  background: var(--ds-overlay);
+}
+
+::selection {
+  background: rgb(var(--ds-accent-rgb) / 28%);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5 {
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+code,
+pre,
+kbd {
+  font-family: var(--ds-mono);
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--ds-accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+  box-shadow: none;
+}
+
+/* Chirpy hard-codes an orange (#d2603a) link hover; keep hovers on the accent. */
+#page-category a:hover,
+#page-tag a:hover,
+#access-lastmod a:hover,
+.post-tail-wrapper .license-wrapper > a:hover,
+.post-edit > a:hover,
+#search-results a:hover,
+footer a:hover,
+#topbar #breadcrumb a:hover,
+.post-meta a:not([class]):hover,
+.content a:not(.img-link):hover {
+  color: var(--ds-accent) !important;
+  border-bottom-color: var(--ds-accent);
+}
+
+/* Bootstrap outline buttons (trending tags, post navigation, search hints)
+   default to bright #0d6efd fills; re-theme them once. */
+.btn-outline-primary {
+  --bs-btn-color: var(--text-muted-color);
+  --bs-btn-bg: transparent;
+  --bs-btn-border-color: var(--ds-border-strong);
+  --bs-btn-hover-color: var(--ds-accent);
+  --bs-btn-hover-bg: rgb(var(--ds-accent-rgb) / 10%);
+  --bs-btn-hover-border-color: rgb(var(--ds-accent-rgb) / 45%);
+  --bs-btn-active-color: var(--ds-accent);
+  --bs-btn-active-bg: rgb(var(--ds-accent-rgb) / 16%);
+  --bs-btn-active-border-color: rgb(var(--ds-accent-rgb) / 55%);
+  --bs-btn-focus-shadow-rgb: var(--ds-accent-rgb);
+  --bs-btn-disabled-color: var(--text-muted-color);
+  --bs-btn-disabled-border-color: var(--ds-border);
+}
+
+.btn.btn-outline-primary:not(.disabled):hover {
+  border-color: rgb(var(--ds-accent-rgb) / 45%) !important;
+}
+
+/* A shared glass surface for every floating panel. */
+.post-preview,
+#topbar-wrapper,
+.access > section,
+#toc-wrapper,
+#main-wrapper main > article,
+#toc-bar,
+#toc-popup,
+#back-to-top {
+  -webkit-backdrop-filter: var(--ds-glass);
+  backdrop-filter: var(--ds-glass);
+}
+
+/* --------------------------------------------------------------------------
+   3. Sidebar
+   -------------------------------------------------------------------------- */
+
+#sidebar {
+  background: var(--ds-surface);
+  border-right: 1px solid var(--ds-border);
+  -webkit-backdrop-filter: var(--ds-glass);
+  backdrop-filter: var(--ds-glass);
+
+  #avatar {
+    box-shadow:
+      0 0 0 2px var(--avatar-border-color),
+      0 8px 24px rgb(0 0 0 / 25%);
+    transition: box-shadow 0.3s ease;
+
+    &:hover {
+      box-shadow:
+        0 0 0 3px rgb(var(--ds-accent-rgb) / 70%),
+        0 10px 28px rgb(0 0 0 / 30%);
+    }
+
+    img:hover {
+      transform: scale(1.06);
+    }
+  }
+
+  .site-title {
+    font-family: var(--ds-mono);
+    font-weight: 600;
+    font-size: 1.5rem;
+    letter-spacing: -0.02em;
+  }
+
+  .site-subtitle {
+    font-family: var(--ds-mono);
+    font-style: normal !important;
+    font-size: 0.85rem;
+    letter-spacing: 0.02em;
+    color: var(--ds-accent);
+  }
+
+  ul li.nav-item {
+    opacity: 1;
+
+    a.nav-link {
+      position: relative;
+      border-radius: 10px;
+      transition: background-color 0.2s ease, color 0.2s ease;
+
+      span {
+        letter-spacing: 0.06em;
+      }
+    }
+
+    &.active .nav-link {
+      background-color: rgb(var(--ds-accent-rgb) / 12%);
+
+      i {
+        color: var(--ds-accent);
+        opacity: 1;
+      }
+
+      &::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 24%;
+        bottom: 24%;
+        width: 3px;
+        border-radius: 3px;
+        background-color: var(--ds-accent);
+      }
+    }
+  }
+}
+
+/* --------------------------------------------------------------------------
+   4. Topbar and search
+   Desktop: a floating glass bar aligned with the content. Under 850px it
+   becomes a flush bar.
+   -------------------------------------------------------------------------- */
+
+#topbar-wrapper {
+  background: var(--ds-surface);
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius);
+  margin-top: 1rem;
+
+  @media (max-width: 849.98px) {
+    margin-top: 0;
+    border-width: 0 0 1px;
+    border-radius: 0;
+  }
+}
+
+#topbar-title {
+  font-family: var(--ds-mono);
+  font-size: 1rem;
+  color: var(--heading-color);
+}
+
+#topbar #breadcrumb {
+  font-size: 0.9rem;
+
+  span:last-child {
+    color: var(--heading-color);
+  }
+}
+
+search {
+  background: rgb(var(--ds-fg-rgb) / 4%);
+  border-radius: 999px;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+/* search results replace the page content: give each hit the card surface */
+#search-results > article {
+  /* !important: the result template carries .px-* utilities */
+  padding: 1rem 1.35rem 0.75rem !important;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius);
+  background: var(--ds-surface);
+  box-shadow: var(--ds-shadow);
+  -webkit-backdrop-filter: var(--ds-glass);
+  backdrop-filter: var(--ds-glass);
+
+  h2 {
+    line-height: 1.35;
+    margin: 0 0 0.25rem;
+  }
+
+  a {
+    font-size: 1.2rem;
+    line-height: 1.35;
+    font-weight: 700;
+  }
+
+  i {
+    color: var(--text-muted-color);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   5. Footer: no band, just a hairline under the content column.
+   -------------------------------------------------------------------------- */
+
+footer {
+  background: transparent;
+  border-top: 1px solid var(--ds-border);
+  color: var(--text-muted-color);
+  letter-spacing: 0.01em;
+}
+
+/* --------------------------------------------------------------------------
+   6. Right panel: Recently Updated, Trending Tags, TOC
+   -------------------------------------------------------------------------- */
+
+.access > section,
+#toc-wrapper {
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius);
+  background: var(--ds-surface);
+  box-shadow: var(--ds-shadow);
+}
+
+.access > section {
+  padding: 1rem 1.1rem 0.75rem;
+
+  &:not(:first-child) {
+    margin-top: 1.25rem;
+  }
+}
+
+#panel-wrapper .panel-heading,
+#toc-wrapper .panel-heading,
+#related-posts > h3 {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted-color);
+}
+
+#access-lastmod {
+  ul {
+    margin: 0.5rem 0 0 !important;
+  }
+
+  li {
+    line-height: 1.6 !important;
+    padding: 0.2rem 0;
+  }
+
+  a {
+    color: var(--text-color);
+    font-size: 0.875rem;
+  }
+}
+
+/* Tag pills: panel, post tail, search hints and the tags page share one look. */
+.post-tag,
+.tag {
+  border: 1px solid var(--ds-border-strong) !important;
+  border-radius: 999px;
+  background: rgb(var(--ds-fg-rgb) / 3%);
+  color: var(--text-muted-color);
+  box-shadow: none;
+  transition:
+    color 0.2s ease,
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s ease;
+
+  &:hover,
+  &:focus-visible,
+  &:active {
+    color: var(--ds-accent) !important;
+    background: rgb(var(--ds-accent-rgb) / 10%);
+    border-color: rgb(var(--ds-accent-rgb) / 45%) !important;
+    transform: translateY(-1px);
+  }
+}
+
+#panel-wrapper .post-tag {
+  font-size: 0.78rem;
+  line-height: 1.1rem;
+  padding: 0.25rem 0.65rem;
+  margin: 0 0.4rem 0.45rem 0;
+
+  &:hover {
+    transition:
+      color 0.2s ease,
+      background-color 0.2s ease,
+      border-color 0.2s ease,
+      transform 0.2s ease;
+  }
+}
+
+.post-tags .post-tag {
+  padding: 0.1rem 0.65rem;
+  font-size: 0.82rem;
+}
+
+#tags .tag {
+  padding: 0.35rem 0.85rem;
+  line-height: 1.4;
+  display: inline-block;
+  margin: 0 0.6rem 0.75rem 0;
+
+  span {
+    font-family: var(--ds-mono);
+    font-size: 0.72em;
+    color: var(--text-muted-color) !important;
+  }
+}
+
+/* TOC: Chirpy masks scrolled items with --main-bg gradients, which turn into
+   solid blocks over the wallpaper. The card itself is the boundary now. */
+.toc-border-cover,
+#toc-wrapper::before,
+#toc-wrapper::after {
+  display: none;
+}
+
+#toc-wrapper {
+  top: 1.5rem;
+  max-height: calc(100vh - 3rem);
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+
+  > * {
+    border-left: 0;
+  }
+
+  #toc {
+    position: relative;
+    margin-left: 1rem;
+    border-left: 1px solid var(--ds-border-strong);
+  }
+
+  ul li a {
+    color: var(--text-muted-color);
+    transition: color 0.2s ease;
+  }
+
+  ul .toc-link:hover {
+    color: var(--heading-color);
+  }
+
+  ul .is-active-link::before {
+    width: 2px;
+    left: -1px;
+    border-radius: 2px;
+  }
+}
+
+/* Mobile TOC bar and popup */
+#toc-bar {
+  background: var(--ds-surface-solid);
+  border-bottom-color: var(--ds-border);
+}
+
+#toc-solo-trigger {
+  border-color: var(--ds-border-strong);
+}
+
+#toc-popup {
+  background: var(--ds-surface-solid);
+  border-color: var(--ds-border-strong);
+  box-shadow: var(--ds-shadow-hover);
+}
+
+/* --------------------------------------------------------------------------
+   7. Home: post cards (also used by Related Posts)
+   -------------------------------------------------------------------------- */
+
+#post-list .card-wrapper {
+  position: relative;
+  border-radius: var(--ds-radius);
+  transition: transform 0.25s var(--ds-ease);
+
+  &:not(:last-child) {
+    margin-bottom: 1rem;
+  }
+
+  &:hover {
+    transform: translateY(-2px);
+  }
+}
+
+.post-preview {
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius);
+  background: var(--ds-surface);
+  box-shadow: var(--ds-shadow);
+  transition:
+    border-color 0.25s ease,
+    box-shadow 0.25s ease,
+    background-color 0.25s ease;
+
+  /* Chirpy's grey hover wash */
+  &::before {
+    display: none;
+  }
+
+  &:hover {
+    border-color: rgb(var(--ds-accent-rgb) / 38%);
+    background: var(--ds-surface-hover);
+    box-shadow: var(--ds-shadow-hover);
+  }
+}
+
+#post-list .card {
+  overflow: visible;
+
+  .card-body {
+    @media (min-width: 768px) {
+      padding: 1.5rem 1.75rem 1.25rem;
+    }
+
+    .card-title {
+      font-size: 1.3rem;
+      line-height: 1.3;
+      letter-spacing: -0.015em;
+      transition: color 0.2s ease;
+    }
+
+    .card-text.content p {
+      font-size: 0.97rem;
+      line-height: 1.6;
+    }
+
+    .post-meta {
+      font-family: var(--ds-mono);
+      font-size: 0.75rem;
+      letter-spacing: 0.01em;
+
+      i {
+        opacity: 0.7;
+      }
+
+      .categories {
+        color: var(--ds-accent);
+      }
+
+      .pin {
+        color: var(--ds-accent);
+      }
+    }
+  }
+
+  &:hover .card-title {
+    color: var(--ds-accent) !important;
+  }
+}
+
+.pagination .page-item {
+  .page-link {
+    border-radius: var(--ds-radius-sm);
+  }
+
+  &.active .page-link {
+    color: var(--ds-accent);
+    background-color: rgb(var(--ds-accent-rgb) / 14%);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   8. Post and page content
+   Posts and tab pages sit on a reading surface; text never lies directly on
+   the wallpaper.
+   -------------------------------------------------------------------------- */
+
+#main-wrapper main > article {
+  margin-top: 1.25rem;
+  /* !important: the layout's .px-1 utility is !important */
+  padding: 0.5rem 2.5rem 2.25rem !important;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius);
+  background: var(--ds-surface-solid);
+  box-shadow: var(--ds-shadow);
+
+  @media (max-width: 849.98px) {
+    padding: 0.25rem 1.25rem 1.5rem !important;
+  }
+
+  /* the mobile TOC bar spans the surface edge to edge */
+  #toc-bar {
+    margin: 0 -2.5rem;
+    padding: 0 1.5rem;
+
+    @media (max-width: 849.98px) {
+      margin: 0 -1.25rem;
+      padding: 0 0.25rem;
+    }
+  }
+}
+
+#main-wrapper main > article > h1,
+#main-wrapper main > article > header h1 {
+  margin-top: 2rem;
+}
+
+header h1 {
+  font-size: clamp(1.75rem, 1.2rem + 2vw, 2.4rem);
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+}
+
+header .post-desc {
+  color: var(--text-muted-color);
+  font-size: 1.1rem;
+}
+
+header .post-meta {
+  font-size: 0.85rem;
+  line-height: 1.8;
+}
+
+.content {
+  line-height: 1.8;
+
+  h2 {
+    padding-bottom: 0.4rem;
+    border-bottom: 1px solid var(--ds-border);
+  }
+
+  h3 {
+    font-size: 1.3rem;
+  }
+
+  /* heading permalinks */
+  .anchor {
+    border-bottom: 0 !important;
+    color: var(--text-muted-color);
+    margin-left: 0.35rem;
+
+    &:hover {
+      color: var(--ds-accent) !important;
+    }
+  }
+
+  strong {
+    color: var(--heading-color);
+  }
+
+  /* images: Chirpy wraps them in a.popup */
+  img {
+    border-radius: var(--ds-radius-sm);
+  }
+
+  a.popup img,
+  > p > img {
+    border: 1px solid var(--ds-border);
+    box-shadow: var(--ds-shadow);
+  }
+
+  /* plain quotes */
+  blockquote:not([class^='prompt-']) {
+    border-left: 3px solid var(--ds-border-strong);
+    padding: 0.25rem 0 0.25rem 1.1rem;
+    font-style: normal;
+  }
+
+  /* Chirpy prompt boxes: keep their tint, add a coloured rail */
+  blockquote[class^='prompt-'] {
+    border: 1px solid var(--ds-border);
+    border-left-width: 3px;
+    border-radius: var(--ds-radius-sm);
+  }
+
+  @each $type in tip, info, warning, danger {
+    blockquote.prompt-#{$type} {
+      border-left-color: var(--prompt-#{$type}-icon-color);
+    }
+  }
+
+  /* tables */
+  .table-wrapper {
+    border: 1px solid var(--ds-border);
+    border-radius: var(--ds-radius-sm);
+
+    > table {
+      width: 100%;
+
+      thead {
+        border-bottom: 1px solid var(--ds-border-strong);
+        background: rgb(var(--ds-fg-rgb) / 5%);
+
+        th {
+          font-weight: 600;
+          color: var(--heading-color);
+          font-size: 0.85rem;
+          letter-spacing: 0.02em;
+        }
+      }
+
+      tbody tr:last-child {
+        border-bottom: 0;
+      }
+    }
+  }
+
+  hr {
+    border-color: var(--ds-border-strong);
+  }
+}
+
+/* inline code */
+code.highlighter-rouge {
+  border: 1px solid var(--ds-border);
+  padding: 0.1em 0.4em;
+  font-size: 0.84em;
+}
+
+/* code blocks */
+div[class^='language-'] {
+  border-radius: 12px;
+  box-shadow: 0 0 0 1px var(--language-border-color);
+  background: linear-gradient(rgb(var(--ds-fg-rgb) / 5%), rgb(var(--ds-fg-rgb) / 5%)) top / 100% 2.25rem
+      no-repeat,
+    var(--highlight-bg-color);
+  overflow: hidden;
+
+  @media (max-width: 575.98px) {
+    border-radius: 0;
+  }
+}
+
+/* make the theme's hard-coded #151515 follow the container */
+:root[data-bs-theme] .highlight,
+:root[data-bs-theme] .highlight .w {
+  background-color: var(--highlight-bg-color);
+}
+
+.highlight pre {
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+
+.code-header {
+  border-bottom: 1px solid var(--ds-border);
+
+  span::after {
+    font-family: var(--ds-mono);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  button:not([timeout]):hover {
+    background-color: rgb(var(--ds-fg-rgb) / 10%);
+
+    i {
+      color: var(--heading-color);
+    }
+  }
+}
+
+/* tab pages */
+.categories.card {
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-sm);
+  background: transparent;
+  overflow: hidden;
+
+  .list-group-item {
+    background: transparent;
+  }
+}
+
+/* Chirpy paints odd archive rows with --main-bg plus a hard-coded gradient */
+#main-wrapper #archives ul li:nth-child(odd) {
+  background-color: transparent;
+  background-image: linear-gradient(
+    to left,
+    transparent,
+    rgb(var(--ds-fg-rgb) / 4%),
+    rgb(var(--ds-fg-rgb) / 4%),
+    transparent
+  );
+}
+
+/* --------------------------------------------------------------------------
+   9. Post tail, related posts, navigation, back-to-top
+   -------------------------------------------------------------------------- */
+
+.post-tail-wrapper {
+  border-bottom: 1px solid var(--ds-border);
+}
+
+#related-posts {
+  .post-preview {
+    h4 {
+      font-size: 1.05rem;
+      font-weight: 600;
+      line-height: 1.35;
+      transition: color 0.2s ease;
+    }
+
+    &:hover h4 {
+      color: var(--ds-accent);
+    }
+  }
+}
+
+.post-navigation {
+  .btn {
+    border-color: var(--ds-border-strong);
+    background: var(--ds-surface);
+
+    &:hover:not(.disabled)::before {
+      color: var(--text-muted-color);
+    }
+  }
+}
+
+#back-to-top {
+  border: 1px solid var(--ds-border-strong);
+}
+
+/* --------------------------------------------------------------------------
+   10. Dynamic effects (driven by assets/js/dynamic-effects.js)
+   -------------------------------------------------------------------------- */
+
+/* reading progress bar on posts */
 #reading-progress {
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 3px;
-  background: var(--link-color);
-  box-shadow: 0 0 8px rgba(var(--dyn-accent-rgb), 0.6);
+  inset: 0 0 auto;
+  height: 2px;
+  background: var(--ds-accent);
   transform: scaleX(0);
   transform-origin: 0 50%;
   z-index: 1100;
   pointer-events: none;
 }
 
-.js-reveal .card-wrapper {
+/* scroll reveal of post cards; the class is only added when motion is allowed */
+.js-reveal #post-list .card-wrapper {
   opacity: 0;
-  translate: 0 18px;
-  transition: opacity 0.6s ease, translate 0.6s ease, transform 0.2s ease, box-shadow 0.2s ease;
+  translate: 0 14px;
+  transition:
+    opacity 0.5s ease,
+    translate 0.5s var(--ds-ease),
+    transform 0.25s var(--ds-ease);
+
+  &.is-visible {
+    opacity: 1;
+    translate: 0 0;
+  }
 }
 
-.js-reveal .card-wrapper.is-visible {
-  opacity: 1;
-  translate: 0 0;
-}
-
-.card-wrapper {
-  position: relative;
-}
-
-.card-wrapper::after {
+/* cursor spotlight on cards (fine pointers only, set by JS) */
+#post-list .card-wrapper::after {
   content: '';
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: radial-gradient(circle 320px at var(--spot-x, 50%) var(--spot-y, 50%), rgba(var(--dyn-accent-rgb), 0.14), transparent 70%);
+  background: radial-gradient(
+    circle 280px at var(--spot-x, 50%) var(--spot-y, 50%),
+    rgb(var(--ds-accent-rgb) / 9%),
+    transparent 70%
+  );
   opacity: 0;
   transition: opacity 0.3s ease;
   pointer-events: none;
 }
 
-.card-wrapper:hover::after {
+#post-list .card-wrapper:hover::after {
   opacity: 1;
 }
 
+/* typewriter caret on the tagline */
 .site-subtitle.is-typing::after {
-  content: '|';
-  margin-left: 2px;
-  color: var(--link-color);
-  animation: dyn-caret-blink 1s steps(1) infinite;
+  content: '_';
+  margin-left: 1px;
+  color: var(--ds-accent);
+  animation: ds-caret-blink 1s steps(1) infinite;
 }
 
-@keyframes dyn-caret-blink {
+@keyframes ds-caret-blink {
   50% {
     opacity: 0;
   }
 }
 
-.post-tag {
-  transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
-}
-
-.post-tag:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.12);
-}
-
-.post-tag:active {
-  transform: translateY(0) scale(0.96);
-}
-
 @media print {
-  #reading-progress {
+  #reading-progress,
+  body::before,
+  body::after {
     display: none;
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .js-reveal .card-wrapper,
-  .card-wrapper::after,
-  .post-tag {
-    transition: none;
-    transform: none;
-    translate: none;
-  }
-
-  .js-reveal .card-wrapper {
-    opacity: 1;
-  }
-
-  .site-subtitle.is-typing::after {
-    animation: none;
-  }
-}
-
-:root {
-  --ux-code-font: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  --ux-code-header-bg: rgb(128 128 128 / 8%);
-  --ux-card-lift: 0 10px 28px rgb(0 0 0 / 12%);
-}
-
-:root[data-bs-theme='dark'] {
-  --ux-code-header-bg: rgb(255 255 255 / 5%);
-  --ux-card-lift: 0 10px 28px rgb(0 0 0 / 45%);
-}
-
-code,
-pre {
-  font-family: var(--ux-code-font);
-}
-
-.post-content {
-  font-size: 1.0625rem;
-}
-
-.post-content h2 {
-  padding-bottom: 0.35rem;
-  border-bottom: 1px solid var(--main-border-color);
-}
-
-header h1 {
-  font-size: clamp(1.75rem, 1.2rem + 2vw, 2.5rem);
-  line-height: 1.2;
-  letter-spacing: -0.02em;
-}
-
-header .post-meta {
-  font-size: 0.875rem;
-  line-height: 1.7;
-}
-
-div[class^='language-'] {
-  border-radius: 12px;
-  background: linear-gradient(var(--ux-code-header-bg), var(--ux-code-header-bg)) top / 100% 2.25rem no-repeat,
-    var(--highlight-bg-color);
-}
-
-.highlight pre {
-  font-size: 0.875rem;
-  line-height: 1.6;
-}
-
-.code-header span {
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-#toc-wrapper .panel-heading {
-  font-size: 0.8rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--text-muted-color);
-}
-
-#toc-wrapper ul li a {
-  border-radius: 0 6px 6px 0;
-  transition: color 0.2s ease;
-}
-
-#sidebar ul li.nav-item a.nav-link {
-  position: relative;
-  transition: background-color 0.2s ease, color 0.2s ease;
-}
-
-#sidebar ul li.nav-item.active a.nav-link::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 22%;
-  bottom: 22%;
-  width: 3px;
-  border-radius: 3px;
-  background-color: var(--link-color);
-}
-
-#post-list .card {
-  overflow: visible;
-  box-shadow: none;
-}
-
-#post-list .card:hover {
-  box-shadow: none;
-}
-
-#post-list .post-preview {
-  transition: box-shadow 0.25s ease, background-color 0.25s ease;
-}
-
-#post-list .card-wrapper:hover .post-preview {
-  box-shadow: var(--ux-card-lift);
-}
-
-#post-list .card-title {
-  line-height: 1.3;
-  font-weight: 700;
-  transition: color 0.2s ease;
-}
-
-#post-list .card-wrapper:hover .card-title {
-  color: var(--link-color) !important;
-}
+/* --------------------------------------------------------------------------
+   11. Touch targets and reduced motion
+   -------------------------------------------------------------------------- */
 
 @media (pointer: coarse) {
   div[class^='language-'] {
@@ -308,15 +1044,15 @@ div[class^='language-'] {
 
   .code-header {
     height: 2.75rem;
-  }
 
-  .code-header span {
-    line-height: 2.75rem;
-  }
+    span {
+      line-height: 2.75rem;
+    }
 
-  .code-header button {
-    width: 2.75rem;
-    height: 2.75rem;
+    button {
+      width: 2.75rem;
+      height: 2.75rem;
+    }
   }
 
   #sidebar .sidebar-bottom > a,
@@ -343,7 +1079,8 @@ div[class^='language-'] {
     min-height: 2.75rem;
   }
 
-  .post-tag {
+  .post-tag,
+  #panel-wrapper .post-tag {
     display: inline-flex;
     align-items: center;
     min-height: 2.75rem;
@@ -351,110 +1088,31 @@ div[class^='language-'] {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  #post-list .card-wrapper,
+  #post-list .card-wrapper::after,
+  .post-preview,
+  .post-tag,
+  .tag,
+  #sidebar #avatar,
+  #sidebar #avatar img,
   #sidebar ul li.nav-item a.nav-link,
-  #toc-wrapper ul li a,
-  #post-list .post-preview,
-  #post-list .card-title {
-    transition: none;
-  }
-}
-
-body::before {
-  content: '';
-  position: fixed;
-  inset: -20px;
-  z-index: -2;
-  background: url('/assets/img/bg/windows-xp.png') center / cover no-repeat;
-  filter: blur(6px) saturate(115%);
-  pointer-events: none;
-}
-
-body::after {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(160deg, rgba(8, 12, 20, 0.55), rgba(8, 12, 20, 0.8));
-  pointer-events: none;
-}
-
-html[data-bs-theme='light'] body::after {
-  background: linear-gradient(160deg, rgba(240, 246, 255, 0.45), rgba(240, 246, 255, 0.7));
-}
-
-#sidebar,
-#topbar,
-#main-wrapper {
-  background-color: transparent;
-}
-
-#sidebar {
-  background: rgba(14, 17, 24, 0.55);
-  backdrop-filter: blur(14px) saturate(140%);
-}
-
-#topbar {
-  background: rgba(14, 17, 24, 0.45);
-}
-
-html[data-bs-theme='light'] #sidebar,
-html[data-bs-theme='light'] #topbar {
-  background: rgba(255, 255, 255, 0.55);
-}
-
-.card {
-  background: rgba(20, 24, 33, 0.7);
-  backdrop-filter: blur(10px) saturate(130%);
-}
-
-html[data-bs-theme='light'] .card {
-  background: rgba(255, 255, 255, 0.72);
-}
-
-.profile-wrapper img {
-  box-shadow: 0 0 0 3px rgba(var(--dyn-accent-rgb), 0.35), 0 8px 24px rgba(0, 0, 0, 0.35);
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
-}
-
-.profile-wrapper img:hover {
-  transform: scale(1.04);
-  box-shadow: 0 0 0 4px rgba(var(--dyn-accent-rgb), 0.6), 0 12px 32px rgba(0, 0, 0, 0.4);
-}
-
-.card:hover {
-  box-shadow: 0 0 0 1px rgba(var(--dyn-accent-rgb), 0.35), 0 14px 36px rgba(0, 0, 0, 0.35);
-}
-
-.nav-item.active .nav-link {
-  background: rgba(var(--dyn-accent-rgb), 0.14);
-  border-radius: 10px;
-}
-
-.nav-link {
-  border-radius: 10px;
-  transition: background-color 0.2s ease, color 0.2s ease;
-}
-
-.nav-item:not(.active) .nav-link:hover {
-  background: rgba(var(--dyn-accent-rgb), 0.08);
-}
-
-html[data-bs-theme='light'] .card:hover {
-  box-shadow: 0 0 0 1px rgba(var(--dyn-accent-rgb), 0.35), 0 14px 36px rgba(0, 0, 0, 0.12);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .profile-wrapper img,
-  .nav-link {
-    transition: none;
+  #toc-wrapper ul li a {
+    transition: none !important;
   }
 
-  .profile-wrapper img:hover {
-    transform: none;
+  #post-list .card-wrapper:hover,
+  .post-tag:hover,
+  .tag:hover,
+  #sidebar #avatar img:hover {
+    transform: none !important;
   }
-}
 
-.toc-border-cover,
-#toc-wrapper {
-  background: transparent;
+  .js-reveal #post-list .card-wrapper {
+    opacity: 1;
+    translate: none;
+  }
+
+  .site-subtitle.is-typing::after {
+    animation: none;
+  }
 }
