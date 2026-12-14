@@ -453,3 +453,8 @@ html[data-bs-theme='light'] .card:hover {
     transform: none;
   }
 }
+
+.toc-border-cover,
+#toc-wrapper {
+  background: transparent;
+}
