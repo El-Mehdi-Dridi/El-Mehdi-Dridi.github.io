@@ -38,10 +38,15 @@
   --ds-fg-rgb: 230 237 243;
   --ds-accent-rgb: 80 214 180;
   --ds-accent: rgb(var(--ds-accent-rgb));
-  --ds-overlay: linear-gradient(165deg, rgb(8 11 16 / 80%) 0%, rgb(8 11 16 / 91%) 60%);
-  --ds-surface: rgb(17 21 28 / 74%);
-  --ds-surface-hover: rgb(22 27 36 / 84%);
-  --ds-surface-solid: rgb(15 19 25 / 92%);
+  --ds-accent-strong: rgb(110 229 198);
+  /* CSS-generated backdrop (replaces the low-res wallpaper) */
+  --ds-bg-base: rgb(10 13 18);
+  --ds-bg-glow-1: rgb(var(--ds-accent-rgb) / 10%);
+  --ds-bg-glow-2: rgb(66 102 143 / 14%);
+  --ds-grid-line: rgb(var(--ds-fg-rgb) / 4%);
+  --ds-surface: rgb(18 23 31 / 72%);
+  --ds-surface-hover: rgb(24 30 40 / 82%);
+  --ds-surface-solid: rgb(15 19 26 / 93%);
   --ds-border: rgb(255 255 255 / 8%);
   --ds-border-strong: rgb(255 255 255 / 14%);
   --ds-shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 8px 24px rgb(0 0 0 / 22%);
@@ -101,10 +106,15 @@
   --ds-fg-rgb: 15 23 42;
   --ds-accent-rgb: 13 118 104;
   --ds-accent: rgb(var(--ds-accent-rgb));
-  --ds-overlay: linear-gradient(165deg, rgb(243 246 249 / 78%) 0%, rgb(243 246 249 / 90%) 60%);
-  --ds-surface: rgb(255 255 255 / 74%);
-  --ds-surface-hover: rgb(255 255 255 / 88%);
-  --ds-surface-solid: rgb(255 255 255 / 94%);
+  --ds-accent-strong: rgb(11 100 89);
+  /* CSS-generated backdrop (replaces the low-res wallpaper) */
+  --ds-bg-base: rgb(233 238 244);
+  --ds-bg-glow-1: rgb(var(--ds-accent-rgb) / 8%);
+  --ds-bg-glow-2: rgb(66 102 143 / 9%);
+  --ds-grid-line: rgb(var(--ds-fg-rgb) / 4%);
+  --ds-surface: rgb(255 255 255 / 76%);
+  --ds-surface-hover: rgb(255 255 255 / 90%);
+  --ds-surface-solid: rgb(255 255 255 / 95%);
   --ds-border: rgb(15 23 42 / 9%);
   --ds-border-strong: rgb(15 23 42 / 16%);
   --ds-shadow: 0 1px 2px rgb(15 23 42 / 6%), 0 8px 24px rgb(15 23 42 / 6%);
@@ -184,19 +194,37 @@
 :root {
   --ds-radius: 14px;
   --ds-radius-sm: 8px;
-  --ds-glass: blur(16px) saturate(140%);
+  --ds-radius-pill: 999px;
+  --ds-glass: blur(18px) saturate(150%);
   --ds-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   --ds-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* 4px-based spacing scale */
+  --ds-s1: 0.25rem;
+  --ds-s2: 0.5rem;
+  --ds-s3: 0.75rem;
+  --ds-s4: 1rem;
+  --ds-s5: 1.5rem;
+  --ds-s6: 2rem;
+  --ds-s7: 3rem;
+
+  /* eyebrow / small-caps label */
+  --ds-eyebrow-size: 0.72rem;
+  --ds-eyebrow-spacing: 0.14em;
 }
 
 /* --------------------------------------------------------------------------
    2. Base and backdrop
-   The XP wallpaper is tiny (365x274), so it is blurred and sits under a
-   strong overlay: it tints the page instead of competing with the text.
+   A resolution-independent CSS backdrop: a deep base colour lit by two soft
+   off-screen glows (teal top-left, cool-slate bottom-right) with a faint
+   technical grid that fades out toward the edges. It replaces the low-res
+   365x274 wallpaper, whose bright horizon seam no overlay could tame and
+   which was laid bare on content-light pages.
    -------------------------------------------------------------------------- */
 
 body {
   text-rendering: optimizeLegibility;
+  background-color: var(--ds-bg-base);
 }
 
 body::before,
@@ -204,19 +232,27 @@ body::after {
   content: '';
   position: fixed;
   pointer-events: none;
-}
-
-body::before {
-  inset: -24px;
-  z-index: -2;
-  background: url('/assets/img/bg/windows-xp.png') center / cover no-repeat;
-  filter: blur(8px) saturate(110%);
-}
-
-body::after {
   inset: 0;
+}
+
+/* base colour + two soft glows */
+body::before {
+  z-index: -2;
+  background:
+    radial-gradient(130% 85% at 12% -10%, var(--ds-bg-glow-1), transparent 55%),
+    radial-gradient(110% 80% at 108% 112%, var(--ds-bg-glow-2), transparent 58%),
+    var(--ds-bg-base);
+}
+
+/* faint technical grid, masked so it reads only near the top and fades away */
+body::after {
   z-index: -1;
-  background: var(--ds-overlay);
+  background:
+    linear-gradient(var(--ds-grid-line) 1px, transparent 1px) 0 0 / 100% 36px,
+    linear-gradient(90deg, var(--ds-grid-line) 1px, transparent 1px) 0 0 / 36px 100%;
+  -webkit-mask-image: radial-gradient(135% 95% at 50% -6%, #000 22%, transparent 76%);
+  mask-image: radial-gradient(135% 95% at 50% -6%, #000 22%, transparent 76%);
+  opacity: 0.7;
 }
 
 ::selection {
@@ -542,15 +578,25 @@ footer {
 }
 
 #tags .tag {
-  padding: 0.35rem 0.85rem;
+  padding: 0.3rem 0.4rem 0.3rem 0.85rem;
   line-height: 1.4;
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
   margin: 0 0.6rem 0.75rem 0;
 
   span {
     font-family: var(--ds-mono);
     font-size: 0.72em;
-    color: var(--text-muted-color) !important;
+    font-weight: 600;
+    color: var(--ds-accent) !important;
+    background: rgb(var(--ds-accent-rgb) / 12%);
+    padding: 0.05rem 0.45rem;
+    border-radius: var(--ds-radius-pill);
+  }
+
+  &:hover span {
+    background: rgb(var(--ds-accent-rgb) / 20%);
   }
 }
 
@@ -629,24 +675,40 @@ footer {
 }
 
 .post-preview {
+  position: relative;
   border: 1px solid var(--ds-border);
   border-radius: var(--ds-radius);
   background: var(--ds-surface);
   box-shadow: var(--ds-shadow);
+  overflow: hidden;
   transition:
     border-color 0.25s ease,
     box-shadow 0.25s ease,
     background-color 0.25s ease;
 
-  /* Chirpy's grey hover wash */
+  /* Chirpy's grey hover wash becomes a teal accent spine that lights on hover */
   &::before {
-    display: none;
+    content: '';
+    display: block;
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 3px;
+    background: var(--ds-accent);
+    opacity: 0;
+    transform: scaleY(0.4);
+    transform-origin: 50% 50%;
+    transition: opacity 0.25s ease, transform 0.25s var(--ds-ease);
   }
 
   &:hover {
     border-color: rgb(var(--ds-accent-rgb) / 38%);
     background: var(--ds-surface-hover);
     box-shadow: var(--ds-shadow-hover);
+
+    &::before {
+      opacity: 1;
+      transform: scaleY(1);
+    }
   }
 }
 
@@ -761,12 +823,26 @@ header .post-meta {
   line-height: 1.8;
 
   h2 {
+    position: relative;
     padding-bottom: 0.4rem;
+    padding-left: 0.9rem;
     border-bottom: 1px solid var(--ds-border);
+
+    /* branded section marker */
+    &::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0.18em;
+      bottom: 0.45em;
+      width: 3px;
+      border-radius: 2px;
+      background: var(--ds-accent);
+    }
   }
 
   h3 {
-    font-size: 1.3rem;
+    font-size: 1.22rem;
   }
 
   /* heading permalinks */
@@ -1091,6 +1167,7 @@ div[class^='language-'] {
   #post-list .card-wrapper,
   #post-list .card-wrapper::after,
   .post-preview,
+  .post-preview::before,
   .post-tag,
   .tag,
   #sidebar #avatar,
