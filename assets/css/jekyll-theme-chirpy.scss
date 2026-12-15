@@ -39,11 +39,21 @@
   --ds-accent-rgb: 80 214 180;
   --ds-accent: rgb(var(--ds-accent-rgb));
   --ds-accent-strong: rgb(110 229 198);
-  /* CSS-generated backdrop (replaces the low-res wallpaper) */
+  /* Backdrop: the XP "Bliss" wallpaper, blurred + duotoned to teal and
+     scrimmed so only an abstract teal landscape glows through. */
   --ds-bg-base: rgb(10 13 18);
   --ds-bg-glow-1: rgb(var(--ds-accent-rgb) / 10%);
   --ds-bg-glow-2: rgb(66 102 143 / 14%);
   --ds-grid-line: rgb(var(--ds-fg-rgb) / 4%);
+  /* wallpaper treatment */
+  --ds-wall-tint: rgb(26 74 70);      /* hue pushed onto the photo (blend: color) */
+  --ds-wall-opacity: 0.6;
+  --ds-wall-blur: 5px;
+  --ds-wall-saturate: 0.62;
+  --ds-wall-brightness: 0.84;
+  /* scrim layered over the wallpaper for contrast + vignette */
+  --ds-scrim-wash: linear-gradient(180deg, rgb(9 11 16 / 60%), rgb(8 10 14 / 74%) 58%, rgb(7 9 13 / 86%));
+  --ds-scrim-vignette: radial-gradient(135% 120% at 50% 34%, transparent 20%, rgb(7 9 13 / 82%) 94%);
   --ds-surface: rgb(18 23 31 / 72%);
   --ds-surface-hover: rgb(24 30 40 / 82%);
   --ds-surface-solid: rgb(15 19 26 / 93%);
@@ -107,11 +117,21 @@
   --ds-accent-rgb: 13 118 104;
   --ds-accent: rgb(var(--ds-accent-rgb));
   --ds-accent-strong: rgb(11 100 89);
-  /* CSS-generated backdrop (replaces the low-res wallpaper) */
+  /* Backdrop: the XP "Bliss" wallpaper, blurred + lightly tinted and washed
+     so it reads as a soft daylight landscape under a pale reading surface. */
   --ds-bg-base: rgb(233 238 244);
   --ds-bg-glow-1: rgb(var(--ds-accent-rgb) / 8%);
   --ds-bg-glow-2: rgb(66 102 143 / 9%);
   --ds-grid-line: rgb(var(--ds-fg-rgb) / 4%);
+  /* wallpaper treatment */
+  --ds-wall-tint: rgb(146 192 188);   /* soft teal-slate pushed onto the photo */
+  --ds-wall-opacity: 0.62;
+  --ds-wall-blur: 6px;
+  --ds-wall-saturate: 0.88;
+  --ds-wall-brightness: 1.0;
+  /* scrim layered over the wallpaper for contrast + vignette */
+  --ds-scrim-wash: linear-gradient(180deg, rgb(236 240 246 / 42%), rgb(230 236 243 / 58%) 58%, rgb(226 232 240 / 74%));
+  --ds-scrim-vignette: radial-gradient(135% 120% at 50% 32%, transparent 22%, rgb(224 231 240 / 78%) 95%);
   --ds-surface: rgb(255 255 255 / 76%);
   --ds-surface-hover: rgb(255 255 255 / 90%);
   --ds-surface-solid: rgb(255 255 255 / 95%);
@@ -211,20 +231,50 @@
   /* eyebrow / small-caps label */
   --ds-eyebrow-size: 0.72rem;
   --ds-eyebrow-spacing: 0.14em;
+
+  /* backdrop wallpaper source + scroll-parallax offset (set by JS) */
+  --ds-wallpaper: url('/assets/img/bg/windows-xp.png');
+  --ds-wall-shift: 0px;
 }
 
 /* --------------------------------------------------------------------------
    2. Base and backdrop
-   A resolution-independent CSS backdrop: a deep base colour lit by two soft
-   off-screen glows (teal top-left, cool-slate bottom-right) with a faint
-   technical grid that fades out toward the edges. It replaces the low-res
-   365x274 wallpaper, whose bright horizon seam no overlay could tame and
-   which was laid bare on content-light pages.
+   Three fixed layers under the content:
+     html::before (-3)  the XP wallpaper, heavily blurred and colour-blended to
+                        teal so the sky/grass seam dissolves into one abstract
+                        landscape; drifts slowly on scroll (parallax).
+     body::before (-2)  scrim: two accent glows + a wash + a vignette that pulls
+                        the edges back to the base colour and guards text
+                        contrast everywhere the glass panels let the backdrop
+                        through.
+     body::after  (-1)  the faint technical grid, masked to the top.
    -------------------------------------------------------------------------- */
 
 body {
   text-rendering: optimizeLegibility;
   background-color: var(--ds-bg-base);
+}
+
+/* the wallpaper itself: duotoned + blurred, overscanned so blur/parallax
+   never expose an edge */
+html::before {
+  content: '';
+  position: fixed;
+  inset: -8%;
+  z-index: -3;
+  pointer-events: none;
+  background-image:
+    linear-gradient(var(--ds-wall-tint), var(--ds-wall-tint)),
+    var(--ds-wallpaper);
+  background-size: cover, cover;
+  background-position: center, center;
+  background-repeat: no-repeat, no-repeat;
+  background-blend-mode: color, normal;
+  filter: blur(var(--ds-wall-blur)) saturate(var(--ds-wall-saturate))
+    brightness(var(--ds-wall-brightness));
+  opacity: var(--ds-wall-opacity);
+  transform: scale(1.14) translate3d(0, var(--ds-wall-shift), 0);
+  will-change: transform;
 }
 
 body::before,
@@ -235,13 +285,14 @@ body::after {
   inset: 0;
 }
 
-/* base colour + two soft glows */
+/* scrim: glows, overall wash, and an edge vignette back to the base colour */
 body::before {
   z-index: -2;
   background:
     radial-gradient(130% 85% at 12% -10%, var(--ds-bg-glow-1), transparent 55%),
     radial-gradient(110% 80% at 108% 112%, var(--ds-bg-glow-2), transparent 58%),
-    var(--ds-bg-base);
+    var(--ds-scrim-vignette),
+    var(--ds-scrim-wash);
 }
 
 /* faint technical grid, masked so it reads only near the top and fades away */
@@ -1052,19 +1103,30 @@ div[class^='language-'] {
   pointer-events: none;
 }
 
-/* scroll reveal of post cards; the class is only added when motion is allowed */
-.js-reveal #post-list .card-wrapper {
+/* scroll / load reveal; the class is only added when motion is allowed.
+   A small per-item stagger (--reveal-i, set by JS) gives a cascade. */
+.js-reveal #post-list .card-wrapper,
+.js-reveal #related-posts .card-wrapper,
+.js-reveal .access > section,
+.js-reveal .reveal-head {
   opacity: 0;
   translate: 0 14px;
   transition:
-    opacity 0.5s ease,
-    translate 0.5s var(--ds-ease),
+    opacity 0.55s ease,
+    translate 0.55s var(--ds-ease),
     transform 0.25s var(--ds-ease);
+  transition-delay: calc(var(--reveal-i, 0) * 60ms);
 
   &.is-visible {
     opacity: 1;
     translate: 0 0;
   }
+}
+
+/* the post header leads the entrance rather than waiting for a scroll */
+.js-reveal .reveal-head {
+  translate: 0 10px;
+  transition-delay: 0ms;
 }
 
 /* cursor spotlight on cards (fine pointers only, set by JS) */
@@ -1101,8 +1163,88 @@ div[class^='language-'] {
   }
 }
 
+/* back-to-top: a conic accent ring that fills with overall page scroll
+   (--btp set by JS). Decorative only; Chirpy owns the button behaviour. */
+#back-to-top {
+  position: relative;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+    background: conic-gradient(var(--ds-accent) calc(var(--btp, 0) * 360deg), transparent 0);
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 2px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 2px));
+    opacity: 0.9;
+    pointer-events: none;
+  }
+}
+
+/* avatar: a slow accent arc orbiting the portrait so the hero feels alive */
+#sidebar #avatar {
+  position: relative;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -5px;
+    border-radius: 50%;
+    z-index: -1;
+    background: conic-gradient(
+      from 0deg,
+      transparent 0 62%,
+      rgb(var(--ds-accent-rgb) / 55%) 78%,
+      transparent 92%
+    );
+    animation: ds-orbit 7s linear infinite;
+    pointer-events: none;
+  }
+}
+
+@keyframes ds-orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* sidebar nav: a faint accent bar grows in on hover for inactive items */
+#sidebar ul li.nav-item:not(.active) a.nav-link::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 32%;
+  bottom: 32%;
+  width: 3px;
+  border-radius: 3px;
+  background: var(--ds-accent);
+  opacity: 0;
+  transform: scaleY(0.3);
+  transition: opacity 0.2s ease, transform 0.2s var(--ds-ease);
+}
+
+#sidebar ul li.nav-item:not(.active) a.nav-link:hover::before {
+  opacity: 0.55;
+  transform: scaleY(1);
+}
+
+/* micro-interaction: a small press on tap/click of chips and tag buttons */
+.post-tag:active,
+.tag:active,
+#panel-wrapper .post-tag:active {
+  transform: translateY(0) scale(0.96);
+}
+
+/* in-page anchors glide rather than jump (motion-safe only) */
+@media (prefers-reduced-motion: no-preference) {
+  :root {
+    scroll-behavior: smooth;
+  }
+}
+
 @media print {
   #reading-progress,
+  html::before,
   body::before,
   body::after {
     display: none;
@@ -1184,12 +1326,25 @@ div[class^='language-'] {
     transform: none !important;
   }
 
-  .js-reveal #post-list .card-wrapper {
+  .js-reveal #post-list .card-wrapper,
+  .js-reveal #related-posts .card-wrapper,
+  .js-reveal .access > section,
+  .js-reveal .reveal-head {
     opacity: 1;
     translate: none;
+    transition: none !important;
   }
 
   .site-subtitle.is-typing::after {
+    animation: none;
+  }
+
+  /* hold the backdrop still and stop the orbiting avatar arc */
+  html::before {
+    transform: scale(1.14) !important;
+  }
+
+  #sidebar #avatar::after {
     animation: none;
   }
 }
