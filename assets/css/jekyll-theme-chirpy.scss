@@ -38,10 +38,25 @@
   --ds-fg-rgb: 230 237 243;
   --ds-accent-rgb: 80 214 180;
   --ds-accent: rgb(var(--ds-accent-rgb));
-  --ds-overlay: linear-gradient(165deg, rgb(8 11 16 / 80%) 0%, rgb(8 11 16 / 91%) 60%);
-  --ds-surface: rgb(17 21 28 / 74%);
-  --ds-surface-hover: rgb(22 27 36 / 84%);
-  --ds-surface-solid: rgb(15 19 25 / 92%);
+  --ds-accent-strong: rgb(110 229 198);
+  /* Backdrop: the XP "Bliss" wallpaper, blurred + duotoned to teal and
+     scrimmed so only an abstract teal landscape glows through. */
+  --ds-bg-base: rgb(10 13 18);
+  --ds-bg-glow-1: rgb(var(--ds-accent-rgb) / 10%);
+  --ds-bg-glow-2: rgb(66 102 143 / 14%);
+  --ds-grid-line: rgb(var(--ds-fg-rgb) / 4%);
+  /* wallpaper treatment */
+  --ds-wall-tint: rgb(26 74 70);      /* hue pushed onto the photo (blend: color) */
+  --ds-wall-opacity: 0.6;
+  --ds-wall-blur: 5px;
+  --ds-wall-saturate: 0.62;
+  --ds-wall-brightness: 0.84;
+  /* scrim layered over the wallpaper for contrast + vignette */
+  --ds-scrim-wash: linear-gradient(180deg, rgb(9 11 16 / 60%), rgb(8 10 14 / 74%) 58%, rgb(7 9 13 / 86%));
+  --ds-scrim-vignette: radial-gradient(135% 120% at 50% 34%, transparent 20%, rgb(7 9 13 / 82%) 94%);
+  --ds-surface: rgb(18 23 31 / 72%);
+  --ds-surface-hover: rgb(24 30 40 / 82%);
+  --ds-surface-solid: rgb(15 19 26 / 93%);
   --ds-border: rgb(255 255 255 / 8%);
   --ds-border-strong: rgb(255 255 255 / 14%);
   --ds-shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 8px 24px rgb(0 0 0 / 22%);
@@ -101,10 +116,25 @@
   --ds-fg-rgb: 15 23 42;
   --ds-accent-rgb: 13 118 104;
   --ds-accent: rgb(var(--ds-accent-rgb));
-  --ds-overlay: linear-gradient(165deg, rgb(243 246 249 / 78%) 0%, rgb(243 246 249 / 90%) 60%);
-  --ds-surface: rgb(255 255 255 / 74%);
-  --ds-surface-hover: rgb(255 255 255 / 88%);
-  --ds-surface-solid: rgb(255 255 255 / 94%);
+  --ds-accent-strong: rgb(11 100 89);
+  /* Backdrop: the XP "Bliss" wallpaper, blurred + lightly tinted and washed
+     so it reads as a soft daylight landscape under a pale reading surface. */
+  --ds-bg-base: rgb(233 238 244);
+  --ds-bg-glow-1: rgb(var(--ds-accent-rgb) / 8%);
+  --ds-bg-glow-2: rgb(66 102 143 / 9%);
+  --ds-grid-line: rgb(var(--ds-fg-rgb) / 4%);
+  /* wallpaper treatment */
+  --ds-wall-tint: rgb(146 192 188);   /* soft teal-slate pushed onto the photo */
+  --ds-wall-opacity: 0.62;
+  --ds-wall-blur: 6px;
+  --ds-wall-saturate: 0.88;
+  --ds-wall-brightness: 1.0;
+  /* scrim layered over the wallpaper for contrast + vignette */
+  --ds-scrim-wash: linear-gradient(180deg, rgb(236 240 246 / 42%), rgb(230 236 243 / 58%) 58%, rgb(226 232 240 / 74%));
+  --ds-scrim-vignette: radial-gradient(135% 120% at 50% 32%, transparent 22%, rgb(224 231 240 / 78%) 95%);
+  --ds-surface: rgb(255 255 255 / 76%);
+  --ds-surface-hover: rgb(255 255 255 / 90%);
+  --ds-surface-solid: rgb(255 255 255 / 95%);
   --ds-border: rgb(15 23 42 / 9%);
   --ds-border-strong: rgb(15 23 42 / 16%);
   --ds-shadow: 0 1px 2px rgb(15 23 42 / 6%), 0 8px 24px rgb(15 23 42 / 6%);
@@ -184,19 +214,67 @@
 :root {
   --ds-radius: 14px;
   --ds-radius-sm: 8px;
-  --ds-glass: blur(16px) saturate(140%);
+  --ds-radius-pill: 999px;
+  --ds-glass: blur(18px) saturate(150%);
   --ds-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   --ds-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* 4px-based spacing scale */
+  --ds-s1: 0.25rem;
+  --ds-s2: 0.5rem;
+  --ds-s3: 0.75rem;
+  --ds-s4: 1rem;
+  --ds-s5: 1.5rem;
+  --ds-s6: 2rem;
+  --ds-s7: 3rem;
+
+  /* eyebrow / small-caps label */
+  --ds-eyebrow-size: 0.72rem;
+  --ds-eyebrow-spacing: 0.14em;
+
+  /* backdrop wallpaper source + scroll-parallax offset (set by JS) */
+  --ds-wallpaper: url('/assets/img/bg/windows-xp.png');
+  --ds-wall-shift: 0px;
 }
 
 /* --------------------------------------------------------------------------
    2. Base and backdrop
-   The XP wallpaper is tiny (365x274), so it is blurred and sits under a
-   strong overlay: it tints the page instead of competing with the text.
+   Three fixed layers under the content:
+     html::before (-3)  the XP wallpaper, heavily blurred and colour-blended to
+                        teal so the sky/grass seam dissolves into one abstract
+                        landscape; drifts slowly on scroll (parallax).
+     body::before (-2)  scrim: two accent glows + a wash + a vignette that pulls
+                        the edges back to the base colour and guards text
+                        contrast everywhere the glass panels let the backdrop
+                        through.
+     body::after  (-1)  the faint technical grid, masked to the top.
    -------------------------------------------------------------------------- */
 
 body {
   text-rendering: optimizeLegibility;
+  background-color: var(--ds-bg-base);
+}
+
+/* the wallpaper itself: duotoned + blurred, overscanned so blur/parallax
+   never expose an edge */
+html::before {
+  content: '';
+  position: fixed;
+  inset: -8%;
+  z-index: -3;
+  pointer-events: none;
+  background-image:
+    linear-gradient(var(--ds-wall-tint), var(--ds-wall-tint)),
+    var(--ds-wallpaper);
+  background-size: cover, cover;
+  background-position: center, center;
+  background-repeat: no-repeat, no-repeat;
+  background-blend-mode: color, normal;
+  filter: blur(var(--ds-wall-blur)) saturate(var(--ds-wall-saturate))
+    brightness(var(--ds-wall-brightness));
+  opacity: var(--ds-wall-opacity);
+  transform: scale(1.14) translate3d(0, var(--ds-wall-shift), 0);
+  will-change: transform;
 }
 
 body::before,
@@ -204,19 +282,28 @@ body::after {
   content: '';
   position: fixed;
   pointer-events: none;
-}
-
-body::before {
-  inset: -24px;
-  z-index: -2;
-  background: url('/assets/img/bg/windows-xp.png') center / cover no-repeat;
-  filter: blur(8px) saturate(110%);
-}
-
-body::after {
   inset: 0;
+}
+
+/* scrim: glows, overall wash, and an edge vignette back to the base colour */
+body::before {
+  z-index: -2;
+  background:
+    radial-gradient(130% 85% at 12% -10%, var(--ds-bg-glow-1), transparent 55%),
+    radial-gradient(110% 80% at 108% 112%, var(--ds-bg-glow-2), transparent 58%),
+    var(--ds-scrim-vignette),
+    var(--ds-scrim-wash);
+}
+
+/* faint technical grid, masked so it reads only near the top and fades away */
+body::after {
   z-index: -1;
-  background: var(--ds-overlay);
+  background:
+    linear-gradient(var(--ds-grid-line) 1px, transparent 1px) 0 0 / 100% 36px,
+    linear-gradient(90deg, var(--ds-grid-line) 1px, transparent 1px) 0 0 / 36px 100%;
+  -webkit-mask-image: radial-gradient(135% 95% at 50% -6%, #000 22%, transparent 76%);
+  mask-image: radial-gradient(135% 95% at 50% -6%, #000 22%, transparent 76%);
+  opacity: 0.7;
 }
 
 ::selection {
@@ -542,15 +629,25 @@ footer {
 }
 
 #tags .tag {
-  padding: 0.35rem 0.85rem;
+  padding: 0.3rem 0.4rem 0.3rem 0.85rem;
   line-height: 1.4;
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
   margin: 0 0.6rem 0.75rem 0;
 
   span {
     font-family: var(--ds-mono);
     font-size: 0.72em;
-    color: var(--text-muted-color) !important;
+    font-weight: 600;
+    color: var(--ds-accent) !important;
+    background: rgb(var(--ds-accent-rgb) / 12%);
+    padding: 0.05rem 0.45rem;
+    border-radius: var(--ds-radius-pill);
+  }
+
+  &:hover span {
+    background: rgb(var(--ds-accent-rgb) / 20%);
   }
 }
 
@@ -629,24 +726,40 @@ footer {
 }
 
 .post-preview {
+  position: relative;
   border: 1px solid var(--ds-border);
   border-radius: var(--ds-radius);
   background: var(--ds-surface);
   box-shadow: var(--ds-shadow);
+  overflow: hidden;
   transition:
     border-color 0.25s ease,
     box-shadow 0.25s ease,
     background-color 0.25s ease;
 
-  /* Chirpy's grey hover wash */
+  /* Chirpy's grey hover wash becomes a teal accent spine that lights on hover */
   &::before {
-    display: none;
+    content: '';
+    display: block;
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 3px;
+    background: var(--ds-accent);
+    opacity: 0;
+    transform: scaleY(0.4);
+    transform-origin: 50% 50%;
+    transition: opacity 0.25s ease, transform 0.25s var(--ds-ease);
   }
 
   &:hover {
     border-color: rgb(var(--ds-accent-rgb) / 38%);
     background: var(--ds-surface-hover);
     box-shadow: var(--ds-shadow-hover);
+
+    &::before {
+      opacity: 1;
+      transform: scaleY(1);
+    }
   }
 }
 
@@ -761,12 +874,26 @@ header .post-meta {
   line-height: 1.8;
 
   h2 {
+    position: relative;
     padding-bottom: 0.4rem;
+    padding-left: 0.9rem;
     border-bottom: 1px solid var(--ds-border);
+
+    /* branded section marker */
+    &::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0.18em;
+      bottom: 0.45em;
+      width: 3px;
+      border-radius: 2px;
+      background: var(--ds-accent);
+    }
   }
 
   h3 {
-    font-size: 1.3rem;
+    font-size: 1.22rem;
   }
 
   /* heading permalinks */
@@ -976,19 +1103,30 @@ div[class^='language-'] {
   pointer-events: none;
 }
 
-/* scroll reveal of post cards; the class is only added when motion is allowed */
-.js-reveal #post-list .card-wrapper {
+/* scroll / load reveal; the class is only added when motion is allowed.
+   A small per-item stagger (--reveal-i, set by JS) gives a cascade. */
+.js-reveal #post-list .card-wrapper,
+.js-reveal #related-posts .card-wrapper,
+.js-reveal .access > section,
+.js-reveal .reveal-head {
   opacity: 0;
   translate: 0 14px;
   transition:
-    opacity 0.5s ease,
-    translate 0.5s var(--ds-ease),
+    opacity 0.55s ease,
+    translate 0.55s var(--ds-ease),
     transform 0.25s var(--ds-ease);
+  transition-delay: calc(var(--reveal-i, 0) * 60ms);
 
   &.is-visible {
     opacity: 1;
     translate: 0 0;
   }
+}
+
+/* the post header leads the entrance rather than waiting for a scroll */
+.js-reveal .reveal-head {
+  translate: 0 10px;
+  transition-delay: 0ms;
 }
 
 /* cursor spotlight on cards (fine pointers only, set by JS) */
@@ -1025,8 +1163,88 @@ div[class^='language-'] {
   }
 }
 
+/* back-to-top: a conic accent ring that fills with overall page scroll
+   (--btp set by JS). Decorative only; Chirpy owns the button behaviour. */
+#back-to-top {
+  position: relative;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+    background: conic-gradient(var(--ds-accent) calc(var(--btp, 0) * 360deg), transparent 0);
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 2px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 2px));
+    opacity: 0.9;
+    pointer-events: none;
+  }
+}
+
+/* avatar: a slow accent arc orbiting the portrait so the hero feels alive */
+#sidebar #avatar {
+  position: relative;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -5px;
+    border-radius: 50%;
+    z-index: -1;
+    background: conic-gradient(
+      from 0deg,
+      transparent 0 62%,
+      rgb(var(--ds-accent-rgb) / 55%) 78%,
+      transparent 92%
+    );
+    animation: ds-orbit 7s linear infinite;
+    pointer-events: none;
+  }
+}
+
+@keyframes ds-orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* sidebar nav: a faint accent bar grows in on hover for inactive items */
+#sidebar ul li.nav-item:not(.active) a.nav-link::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 32%;
+  bottom: 32%;
+  width: 3px;
+  border-radius: 3px;
+  background: var(--ds-accent);
+  opacity: 0;
+  transform: scaleY(0.3);
+  transition: opacity 0.2s ease, transform 0.2s var(--ds-ease);
+}
+
+#sidebar ul li.nav-item:not(.active) a.nav-link:hover::before {
+  opacity: 0.55;
+  transform: scaleY(1);
+}
+
+/* micro-interaction: a small press on tap/click of chips and tag buttons */
+.post-tag:active,
+.tag:active,
+#panel-wrapper .post-tag:active {
+  transform: translateY(0) scale(0.96);
+}
+
+/* in-page anchors glide rather than jump (motion-safe only) */
+@media (prefers-reduced-motion: no-preference) {
+  :root {
+    scroll-behavior: smooth;
+  }
+}
+
 @media print {
   #reading-progress,
+  html::before,
   body::before,
   body::after {
     display: none;
@@ -1091,6 +1309,7 @@ div[class^='language-'] {
   #post-list .card-wrapper,
   #post-list .card-wrapper::after,
   .post-preview,
+  .post-preview::before,
   .post-tag,
   .tag,
   #sidebar #avatar,
@@ -1107,12 +1326,25 @@ div[class^='language-'] {
     transform: none !important;
   }
 
-  .js-reveal #post-list .card-wrapper {
+  .js-reveal #post-list .card-wrapper,
+  .js-reveal #related-posts .card-wrapper,
+  .js-reveal .access > section,
+  .js-reveal .reveal-head {
     opacity: 1;
     translate: none;
+    transition: none !important;
   }
 
   .site-subtitle.is-typing::after {
+    animation: none;
+  }
+
+  /* hold the backdrop still and stop the orbiting avatar arc */
+  html::before {
+    transform: scale(1.14) !important;
+  }
+
+  #sidebar #avatar::after {
     animation: none;
   }
 }
